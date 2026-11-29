@@ -1,7 +1,5 @@
 import SwiftUI
 
-import SwiftUI
-
 struct RouteCardView: View {
     let route: RouteDisplayModel
 
@@ -61,17 +59,4 @@ struct RouteCardView: View {
         .background(Color(.lightGrayUniversal))
         .clipShape(RoundedRectangle(cornerRadius: 24))
     }
-}
-
-#Preview {
-    RouteCardView(route: RouteDisplayModel(
-        id: "1",
-        carrierName: "РЖД",
-        carrierLogoURL: nil,
-        transferInfo: "Пересадка в Костроме",
-        departureTime: "22:30",
-        arrivalTime: "08:15",
-        duration: "9 ч 45 мин",
-        dateText: "14 января"
-    ))
 }
