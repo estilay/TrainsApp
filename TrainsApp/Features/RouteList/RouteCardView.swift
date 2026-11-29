@@ -60,18 +60,3 @@ struct RouteCardView: View {
         .clipShape(RoundedRectangle(cornerRadius: 24))
     }
 }
-
-#Preview {
-    RouteCardView(route: RouteDisplayModel(
-        id: "1",
-        carrierName: "РЖД",
-        carrierLogoURL: nil,
-        carrierCode: "TK",
-        carrierSystem: nil,
-        transferInfo: "Пересадка в Костроме",
-        departureTime: "22:30",
-        arrivalTime: "08:15",
-        duration: "9 ч 45 мин",
-        dateText: "14 января"
-    ))
-}
