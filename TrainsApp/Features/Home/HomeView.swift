@@ -12,6 +12,24 @@ struct RoutesListRoute: Hashable {
     let toCode: String
 }
 
+struct CarrierInfoRoute: Hashable {
+    let carrierCode: String
+    let carrierSystem: String?
+    let carrierName: String
+    let carrierLogoURL: URL?
+}
+
+struct StoryIDWrapper: Identifiable {
+    let id = UUID()
+    let storyID: UUID
+    let payload: [Story]
+
+    init(storyID: UUID, payload: [Story]) {
+        self.storyID = storyID
+        self.payload = payload
+    }
+}
+
 struct HomeView: View {
     @State private var from = ""
     @State private var to = ""
@@ -21,8 +39,14 @@ struct HomeView: View {
     @State private var path = NavigationPath()
     @State private var cities: [CityModel] = []
     @State private var error: AppError?
+
+    @State private var stories: [Story] = StoryMock.stories
+    @State private var openedStory: StoryIDWrapper?
     
-    enum PickField: Hashable { case from, to }
+    enum PickField: Hashable {
+        case from
+        case to
+    }
     
     private var isReadyToSearch: Bool {
         !fromCode.isEmpty && !toCode.isEmpty && fromCode != toCode
@@ -37,13 +61,22 @@ struct HomeView: View {
                         Task { await loadCities(force: true) }
                     }
                 } else {
-                    VStack(spacing: 16) {
+                    VStack(spacing: 0) {
+                        StoriesRowView(stories: stories) { story in
+                            openedStory = StoryIDWrapper(
+                                storyID: story.id,
+                                payload: makeStoriesPayload(for: story)
+                            )
+                        }
+
                         DirectionPickerView(
                             from: $from,
                             to: $to,
                             onSelectFrom: { path.append(PickField.from) },
-                            onSelectTo:   { path.append(PickField.to) }
+                            onSelectTo: { path.append(PickField.to) }
                         )
+                        .padding(.top, 44)
+                        .padding(.horizontal)
                         
                         if isReadyToSearch {
                             SearchButtonView {
@@ -54,9 +87,12 @@ struct HomeView: View {
                                     toCode: toCode
                                 ))
                             }
+                            .padding(.top, 16)
+                            .padding(.horizontal)
                         }
+                        Spacer(minLength: 0)
                     }
-                    .padding(.horizontal)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
             }
             .navigationDestination(for: PickField.self) { field in
@@ -98,10 +134,36 @@ struct HomeView: View {
                 )
                 .toolbar(.hidden, for: .tabBar)
             }
+            .navigationDestination(for: CarrierInfoRoute.self) { route in
+                CarrierInfoView(route: route)
+                    .toolbar(.hidden, for: .tabBar)
+            }
         }
         .task { await loadCities() }
+        .fullScreenCover(item: $openedStory) { wrapper in
+            StoriesScreen(
+                stories: wrapper.payload,
+                initialStoryID: wrapper.storyID,
+                onClose: { viewedIDs in
+                    for i in stories.indices where viewedIDs.contains(stories[i].id) {
+                        stories[i].isViewed = true
+                    }
+                    openedStory = nil
+                }
+            )
+        }
     }
-    
+
+    // MARK: - Stories payload
+    private func makeStoriesPayload(for story: Story) -> [Story] {
+        if story.isViewed {
+            return stories.sortedForDisplayStories()
+        } else {
+            return stories.filter { !$0.isViewed }
+        }
+    }
+
+    // MARK: - Cities
     private func loadCities(force: Bool = false) async {
         guard force || cities.isEmpty else { return }
         do {

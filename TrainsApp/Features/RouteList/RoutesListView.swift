@@ -63,22 +63,38 @@ struct RoutesListView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 16)
                     
-                    ScrollView {
-                        if routes.isEmpty {
-                            Text("Вариантов нет")
-                                .font(.system(size: 24, weight: .bold))
-                                .foregroundStyle(.blackDayNight)
-                        } else {
+                    if routes.isEmpty {
+                        Spacer()
+                        Text("Вариантов нет")
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundStyle(.blackDayNight)
+                        Spacer()
+                    } else {
+                        ScrollView {
                             LazyVStack(spacing: 8) {
                                 ForEach(routes) { route in
-                                    RouteCardView(route: route)
+                                    let canOpenCarrier = !(route.carrierCode?.isEmpty ?? true)
+
+                                    if canOpenCarrier {
+                                        NavigationLink(value: CarrierInfoRoute(
+                                            carrierCode: route.carrierCode ?? "",
+                                            carrierSystem: route.carrierSystem,
+                                            carrierName: route.carrierName,
+                                            carrierLogoURL: route.carrierLogoURL
+                                        )) {
+                                            RouteCardView(route: route)
+                                        }
+                                        .buttonStyle(.plain)
+                                    } else {
+                                        RouteCardView(route: route)
+                                    }
                                 }
                             }
                             .padding(.horizontal, 16)
                             .padding(.bottom, 84)
                         }
+                        .scrollIndicators(.hidden)
                     }
-                    .scrollIndicators(.hidden)
                 }
             }
             
