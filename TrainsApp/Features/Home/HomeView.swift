@@ -41,7 +41,7 @@ struct HomeView: View {
     @State private var error: AppError?
 
     @State private var stories: [Story] = StoryMock.stories
-    @State private var openedStory: StoryIDWrapper? = nil
+    @State private var openedStory: StoryIDWrapper?
     
     enum PickField: Hashable {
         case from

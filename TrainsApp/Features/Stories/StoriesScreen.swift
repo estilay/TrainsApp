@@ -19,8 +19,8 @@ struct StoriesScreen: View {
         self.stories = stories
         self.initialStoryID = initialStoryID
         self.onClose = onClose
-        let idx = stories.firstIndex(where: { $0.id == initialStoryID }) ?? 0
-        _storyIndex = State(initialValue: max(0, idx))
+        let index = stories.firstIndex(where: { $0.id == initialStoryID }) ?? 0
+        _storyIndex = State(initialValue: max(0, index))
     }
     
     private var currentStory: Story? {
