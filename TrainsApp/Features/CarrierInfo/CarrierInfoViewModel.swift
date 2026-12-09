@@ -10,15 +10,15 @@ final class CarrierInfoViewModel: ObservableObject {
 
     // MARK: - Dependencies
     private let route: CarrierInfoRoute
-    private let service: CarrierInfoServiceProtocol
+    private let network: NetworkClient
 
     // MARK: - Init
     init(
         route: CarrierInfoRoute,
-        service: CarrierInfoServiceProtocol = APIConfig.carrierInfoService
+        network: NetworkClient = .shared
     ) {
         self.route = route
-        self.service = service
+        self.network = network
     }
 
     // MARK: - Loading
@@ -31,7 +31,7 @@ final class CarrierInfoViewModel: ObservableObject {
         defer { isLoading = false }
 
         do {
-            carrier = try await service.getCarrierInfo(
+            carrier = try await network.getCarrierInfo(
                 code: route.carrierCode,
                 system: route.carrierSystem
             )

@@ -16,11 +16,11 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var stories: [Story] = StoryMock.stories
 
     // MARK: - Dependencies
-    private let service: AllStationsServiceProtocol
-
+    private let network: NetworkClient
+    
     // MARK: - Init
-    init(service: AllStationsServiceProtocol = APIConfig.allStationsService) {
-        self.service = service
+    init(network: NetworkClient = .shared) {
+        self.network = network
     }
 
     // MARK: - Derived
@@ -47,7 +47,7 @@ final class HomeViewModel: ObservableObject {
         defer { isLoadingCities = false }
 
         do {
-            let response = try await service.getAllStations()
+            let response = try await network.getAllStations()
             cities = response.toCities()
         } catch is CancellationError {
         } catch {

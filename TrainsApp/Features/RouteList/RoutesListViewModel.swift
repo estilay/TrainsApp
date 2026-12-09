@@ -19,7 +19,7 @@ final class RoutesListViewModel: ObservableObject {
     private let to: String
     private let fromCode: String
     private let toCode: String
-    private let service: SearchServiceProtocol
+    private let network: NetworkClient
 
     // MARK: - Init
     init(
@@ -27,13 +27,13 @@ final class RoutesListViewModel: ObservableObject {
         to: String,
         fromCode: String,
         toCode: String,
-        service: SearchServiceProtocol = APIConfig.searchService
+        network: NetworkClient = .shared
     ) {
         self.from = from
         self.to = to
         self.fromCode = fromCode
         self.toCode = toCode
-        self.service = service
+        self.network = network
     }
 
     // MARK: - Derived
@@ -69,7 +69,7 @@ final class RoutesListViewModel: ObservableObject {
                 continue
             }
             do {
-                let segments = try await service.getScheduleBetweenStations(
+                let segments = try await network.getScheduleBetweenStations(
                     from: fromCode,
                     to: toCode,
                     date: DateFormatter.apiDate.string(from: day),
