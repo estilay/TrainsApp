@@ -26,7 +26,8 @@ struct DirectionPickerView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { onSelectTo() }
             }
-            .frame(width: 259, height: 96, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 96)
             .background(RoundedRectangle(cornerRadius: 20).fill(.white))
             .clipShape(RoundedRectangle(cornerRadius: 20))
             
@@ -34,7 +35,9 @@ struct DirectionPickerView: View {
                 onSwap()
             }
         }
-        .frame(width: 343, height: 128)
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .frame(height: 128)
         .background(RoundedRectangle(cornerRadius: 20).fill(.blueUniversal))
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
