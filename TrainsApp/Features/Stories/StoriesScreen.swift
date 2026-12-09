@@ -1,39 +1,26 @@
 import SwiftUI
-import Combine
 
 struct StoriesScreen: View {
-    let stories: [Story]
-    let initialStoryID: UUID
+    @StateObject private var viewModel: StoriesScreenViewModel
     let onClose: (Set<UUID>) -> Void
-    
-    @State private var storyIndex: Int
-    @State private var progress: CGFloat = 0
-    @State private var didAutoClose = false
-    @State private var viewedIDs: Set<UUID> = []
-    
-    private let storyDuration: TimeInterval = 5
-    private let tick: TimeInterval = 0.02
-    private let timer = Timer.publish(every: 0.02, on: .main, in: .common).autoconnect()
-    
-    init(stories: [Story], initialStoryID: UUID, onClose: @escaping (Set<UUID>) -> Void) {
-        self.stories = stories
-        self.initialStoryID = initialStoryID
+
+    init(
+        stories: [Story],
+        initialStoryID: UUID,
+        onClose: @escaping (Set<UUID>) -> Void
+    ) {
+        _viewModel = StateObject(
+            wrappedValue: StoriesScreenViewModel(stories: stories, initialStoryID: initialStoryID)
+        )
         self.onClose = onClose
-        let index = stories.firstIndex(where: { $0.id == initialStoryID }) ?? 0
-        _storyIndex = State(initialValue: max(0, index))
     }
-    
-    private var currentStory: Story? {
-        guard stories.indices.contains(storyIndex) else { return nil }
-        return stories[storyIndex]
-    }
-    
+
     var body: some View {
         ZStack {
             backgroundView
                 .ignoresSafeArea()
-            
-            if let story = currentStory {
+
+            if let story = viewModel.currentStory {
                 StoryView(story: story)
                     .id(story.id)
             }
@@ -41,24 +28,24 @@ struct StoriesScreen: View {
             HStack(spacing: 0) {
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { goPrevious() }
+                    .onTapGesture { viewModel.goPrevious() }
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { goNext() }
+                    .onTapGesture { viewModel.goNext() }
             }
             .ignoresSafeArea()
             
             VStack(spacing: 8) {
                 ProgressBarsView(
-                    count: stories.count,
-                    currentIndex: storyIndex,
-                    progress: progress
+                    count: viewModel.stories.count,
+                    currentIndex: viewModel.storyIndex,
+                    progress: viewModel.progress
                 )
                 .padding(.horizontal, 12)
                 
                 HStack {
                     Spacer()
-                    CloseButton(action: close)
+                    CloseButton(action: viewModel.close)
                 }
                 .padding(.trailing, 12)
                 
@@ -70,66 +57,25 @@ struct StoriesScreen: View {
         .gesture(
             DragGesture(minimumDistance: 30)
                 .onEnded { value in
-                    if value.translation.width < -50 { goNext() }
-                    else if value.translation.width > 50 { goPrevious() }
+                    if value.translation.width < -50 { viewModel.goNext() }
+                    else if value.translation.width > 50 { viewModel.goPrevious() }
                 }
         )
-        .onReceive(timer) { _ in
-            guard currentStory != nil else { return }
-            let step = CGFloat(tick / storyDuration)
-            if progress + step >= 1 {
-                progress = 1
-                goNext()
-            } else {
-                progress += step
-            }
+        .onAppear {
+            viewModel.setOnClose(onClose)
+            viewModel.onAppear()
         }
-        .onChange(of: storyIndex) { _, _ in progress = 0 }
-        .onAppear { markCurrentViewed() }
+        .onDisappear { viewModel.onDisappear() }
     }
     
     @ViewBuilder
     private var backgroundView: some View {
-        if let story = currentStory {
+        if let story = viewModel.currentStory {
             Image(story.imageName)
                 .resizable()
                 .scaledToFill()
         } else {
             Color.black
         }
-    }
-    
-    private func markCurrentViewed() {
-        guard let story = currentStory else { return }
-        viewedIDs.insert(story.id)
-    }
-    
-    private func goNext() {
-        guard storyIndex < stories.count else { return }
-        markCurrentViewed()
-        
-        if storyIndex < stories.count - 1 {
-            storyIndex += 1
-            markCurrentViewed()
-        } else {
-            autoClose()
-        }
-    }
-    
-    private func goPrevious() {
-        guard storyIndex > 0 else { return }
-        storyIndex -= 1
-        markCurrentViewed()
-    }
-    
-    private func close() {
-        progress = 0
-        onClose(viewedIDs)
-    }
-    
-    private func autoClose() {
-        guard !didAutoClose else { return }
-        didAutoClose = true
-        close()
     }
 }
