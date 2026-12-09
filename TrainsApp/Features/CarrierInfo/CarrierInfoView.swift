@@ -11,13 +11,11 @@ struct CarrierInfoView: View {
         ZStack {
             Color.whiteDayNight.ignoresSafeArea()
             
-            if viewModel.isLoading {
+            switch viewModel.state {
+            case .loading:
                 SpinnerProgressView()
-            } else if let error = viewModel.error {
-                ErrorStateView(error: error) {
-                    Task { await viewModel.loadCarrier(force: true) }
-                }
-            } else {
+                
+            case .success:
                 VStack(alignment: .leading, spacing: 16) {
                     logoBlock
                         .padding(.horizontal, 16)
@@ -37,6 +35,11 @@ struct CarrierInfoView: View {
                 }
                 .padding(.top, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                
+            case .failure(let error):
+                ErrorStateView(error: error) {
+                    Task { await viewModel.loadCarrier(force: true) }
+                }
             }
         }
         .navigationTitle("Информация о перевозчике")

@@ -4,9 +4,7 @@ import Combine
 @MainActor
 final class CarrierInfoViewModel: ObservableObject {
     // MARK: - Published State
-    @Published private(set) var carrier: CarrierResponse?
-    @Published private(set) var isLoading: Bool = false
-    @Published private(set) var error: AppError?
+    @Published private(set) var state: CarrierInfoState = .loading
 
     // MARK: - Dependencies
     private let route: CarrierInfoRoute
@@ -23,26 +21,32 @@ final class CarrierInfoViewModel: ObservableObject {
 
     // MARK: - Loading
     func loadCarrier(force: Bool = false) async {
-        guard force || carrier == nil else { return }
-        guard !route.carrierCode.isEmpty else { return }
+        if case .success = state, !force {
+            return
+        }
 
-        isLoading = true
-        error = nil
-        defer { isLoading = false }
+        state = .loading
 
         do {
-            carrier = try await network.getCarrierInfo(
+            let carrier = try await network.getCarrierInfo(
                 code: route.carrierCode,
                 system: route.carrierSystem
             )
+            try Task.checkCancellation()
+            state = .success(carrier)
         } catch is CancellationError {
         } catch {
-            self.error = AppError.from(error)
+            state = .failure(AppError.from(error))
             print("carrier error:", error)
         }
     }
 
-    // MARK: - Derived: Title
+    // MARK: - Derived
+    private var carrier: CarrierResponse? {
+        if case .success(let carrier) = state { return carrier }
+        return nil
+    }
+
     var displayTitle: String {
         carrier?.carrier?.title ?? route.carrierName
     }
