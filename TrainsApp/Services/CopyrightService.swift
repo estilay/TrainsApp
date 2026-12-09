@@ -3,7 +3,6 @@ import OpenAPIRuntime
 
 typealias CopyrightResponse = Components.Schemas.CopyrightResponse
 
-
 protocol CopyrightServiceProtocol {
     func getCopyright() async throws -> CopyrightResponse
 }

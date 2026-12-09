@@ -3,7 +3,8 @@ import OpenAPIRuntime
 
 typealias CarrierResponse = Components.Schemas.CarrierResponse
 
-protocol CarrierInfoServiceProtocol {
+// MARK: - Protocol
+protocol CarrierInfoServiceProtocol: Sendable {
     func getCarrierInfo(
         code: String,
         system: String?
@@ -11,6 +12,7 @@ protocol CarrierInfoServiceProtocol {
 }
 
 // MARK: - CarrierInfoService
+@MainActor
 final class CarrierInfoService: CarrierInfoServiceProtocol {
     // MARK: - Properties
     private let client: Client

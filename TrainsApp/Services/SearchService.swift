@@ -3,7 +3,7 @@ import OpenAPIRuntime
 
 typealias Segments = Components.Schemas.Segments
 
-protocol SearchServiceProtocol {
+protocol SearchServiceProtocol: Sendable {
     func getScheduleBetweenStations(
         from: String,
         to: String,
@@ -16,6 +16,7 @@ protocol SearchServiceProtocol {
 }
 
 // MARK: - SearchService
+@MainActor
 final class SearchService: SearchServiceProtocol {
     // MARK: - Properties
     private let client: Client

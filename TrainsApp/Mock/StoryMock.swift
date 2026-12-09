@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum StoryImages {
-    static let all: [String] = (1...17).map { "Story \($0)" }
+    static let all: [String] = (1...17).map { "story \($0)" }
 }
 
 enum StoryMock {

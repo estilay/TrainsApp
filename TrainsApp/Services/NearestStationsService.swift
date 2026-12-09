@@ -11,13 +11,11 @@ protocol NearestStationsServiceProtocol {
     ) async throws -> NearestStations
 }
 
-
 // MARK: - NearestStationsService
 final class NearestStationsService: NearestStationsServiceProtocol {
     // MARK: - Properties
     private let client: Client
     private let apikey: String
-    
     
     init(client: Client, apikey: String) {
         self.client = client

@@ -4,12 +4,12 @@ import OpenAPIRuntime
 
 typealias AllStations = Components.Schemas.AllStationsResponse
 
-protocol AllStationsServiceProtocol {
+protocol AllStationsServiceProtocol: Sendable {
     func getAllStations() async throws -> AllStations
 }
 
-
 // MARK: - AllStationsService
+@MainActor
 final class AllStationsService: AllStationsServiceProtocol {
     // MARK: - Properties
     private let client: Client

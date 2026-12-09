@@ -15,7 +15,7 @@ struct StationPickerView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                ForEach(Array(filtered.enumerated()), id: \.offset) { _, station in
+                ForEach(filtered) { station in
                     row(station.title)
                         .contentShape(Rectangle())
                         .onTapGesture {
