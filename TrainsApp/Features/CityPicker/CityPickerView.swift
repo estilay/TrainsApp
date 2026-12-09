@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CityPickerView: View {
-    @Binding var cities: [CityModel]
+    let cities: [CityModel]
     var onSelect: (CityModel) -> Void
 
     @State private var searchText = ""
@@ -13,7 +13,7 @@ struct CityPickerView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                ForEach(Array(filtered.enumerated()), id: \.offset) { _, city in
+                ForEach(filtered) { city in
                     row(city.title)
                         .contentShape(Rectangle())
                         .onTapGesture { onSelect(city) }
@@ -49,11 +49,4 @@ struct CityPickerView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 18)
     }
-}
-
-#Preview {
-    CityPickerView(cities: .constant([
-        CityModel(title: "Москва", yandexCode: nil, stations: []),
-        CityModel(title: "Санкт-Петербург", yandexCode: nil, stations: [])
-    ])) { _ in }
 }

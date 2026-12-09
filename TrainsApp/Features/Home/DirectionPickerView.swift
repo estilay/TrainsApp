@@ -3,6 +3,7 @@ import SwiftUI
 struct DirectionPickerView: View {
     @Binding var from: String
     @Binding var to: String
+    var onSwap: () -> Void
     var onSelectFrom: () -> Void
     var onSelectTo: () -> Void
     
@@ -30,7 +31,7 @@ struct DirectionPickerView: View {
             .clipShape(RoundedRectangle(cornerRadius: 20))
             
             Button("", image: .сhange) {
-                (from, to) = (to, from)
+                onSwap()
             }
         }
         .frame(width: 343, height: 128)
@@ -42,5 +43,5 @@ struct DirectionPickerView: View {
 #Preview {
     @Previewable @State var from = ""
     @Previewable @State var to = ""
-    DirectionPickerView(from: $from, to: $to, onSelectFrom: {}, onSelectTo: {})
+    DirectionPickerView(from: $from, to: $to, onSwap: {}, onSelectFrom: {}, onSelectTo: {})
 }
