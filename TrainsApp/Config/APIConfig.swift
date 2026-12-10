@@ -13,19 +13,4 @@ enum APIConfig {
             fatalError("Не удалось создать API Client: \(error)")
         }
     }()
-    
-    static let allStationsService: AllStationsServiceProtocol = AllStationsService(
-        client: client,
-        apikey: apiKey
-    )
-    
-    static let searchService: SearchServiceProtocol = SearchService(
-        client: client,
-        apikey: apiKey
-    )
-    
-    static let carrierInfoService: CarrierInfoServiceProtocol = CarrierInfoService(
-        client: client,
-        apikey: apiKey
-    )
 }

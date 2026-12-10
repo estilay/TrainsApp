@@ -1,6 +1,6 @@
 import Foundation
 
-struct RouteDisplayModel: Identifiable, Hashable {
+struct RouteDisplayModel: Identifiable, Hashable, Sendable {
     let id: String
     let carrierName: String
     let carrierLogoURL: URL?
